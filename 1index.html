@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EcoTrail — кліковий прототип MVP</title>
+<style>
+:root{--forest:#1F4D3A;--green:#3E8E5F;--mint:#E4F1E8;--cream:#FAF7F0;--sand:#F1E7D3;--orange:#E07B39;--txt:#2B2B2B;--grey:#6B6B6B;--line:#E3DCCB}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Calibri,"Segoe UI",Arial,sans-serif;background:#ECE7DA;color:var(--txt);min-height:100vh}
+.wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:24px}
+.side{width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:24px}
+.side h1{font-size:19px;color:var(--forest);margin-bottom:4px}.side p.sub{font-size:13px;color:var(--grey);margin-bottom:14px}
+.side button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:9px 11px;margin-bottom:8px;cursor:pointer;font-size:14px;color:var(--txt)}
+.side button b{display:block;color:var(--forest)}.side button span{font-size:12px;color:var(--grey)}
+.side button.on{background:var(--mint);border-color:var(--green)}
+.note{font-size:12px;color:var(--grey);margin-top:10px;line-height:1.35}
+#phone{width:390px;height:790px;background:#fff;border-radius:34px;border:10px solid #1b1b1b;overflow:hidden;position:relative;box-shadow:0 18px 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.status{height:26px;background:var(--cream);font-size:12px;display:flex;justify-content:space-between;padding:6px 18px 0;color:var(--grey)}
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden;background:var(--cream)}
+.screen.active{display:flex}
+.top{background:var(--forest);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;gap:10px}
+.top h2{font-size:18px;flex:1}.top .back{cursor:pointer;font-size:20px;line-height:1}
+.logo{font-weight:800;letter-spacing:.3px}.logo i{color:#F6C28E;font-style:normal}
+.body{flex:1;overflow:auto;padding:14px 16px}
+.lbl{font-size:12px;color:var(--grey);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px}
+.route{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.route.sel{border-color:var(--green);background:var(--mint)}
+.route b{font-size:15px;color:var(--forest)}.route small{color:var(--grey);font-size:12px;display:block}
+.chip{display:inline-block;background:var(--sand);border-radius:20px;padding:3px 9px;font-size:12px;margin-right:4px}
+.chip.g{background:var(--mint);color:var(--forest)}.chip.o{background:#FBE3D2;color:#A34F18}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step{display:flex;align-items:center;gap:8px}.step button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+.btn{display:block;width:100%;background:var(--orange);color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.sec{background:#fff;color:var(--forest);border:1.5px solid var(--forest)}
+.item{display:flex;gap:10px;align-items:center}
+.ph{width:46px;height:46px;border-radius:10px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--forest);font-size:13px;flex:none}
+.price{font-weight:700;color:var(--forest)}
+.tab{height:54px;background:#fff;border-top:1px solid var(--line);display:flex}
+.tab div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--grey);cursor:pointer}
+.tab div.on{color:var(--forest);font-weight:700}.tab div b{font-size:17px;line-height:1}
+.sw{width:44px;height:25px;border-radius:20px;background:#cfc8b6;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--green)}.sw.on::after{left:22px}
+.tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+.tot .row{font-size:14px;margin:3px 0}.tot .big{font-size:18px;font-weight:800;color:var(--forest)}
+.qr{width:150px;height:150px;margin:8px auto;background:
+ conic-gradient(from 90deg at 50% 50%,#000 0 25%,#fff 0 50%,#000 0 75%,#fff 0);background-size:25px 25px;border:8px solid #fff;outline:2px solid #000}
+.code{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;color:var(--forest)}
+.tl{border-left:3px solid var(--green);margin-left:8px;padding-left:12px}.tl div{margin-bottom:9px;font-size:14px}.tl div small{display:block;color:var(--grey)}
+.kpi{display:flex;gap:8px}.kpi .card{flex:1;text-align:center}.kpi b{font-size:20px;color:var(--forest);display:block}.kpi span{font-size:11px;color:var(--grey)}
+@media(max-width:760px){.side{display:none}.wrap{padding:8px}}
+</style></head><body>
+<div class="wrap">
+<aside class="side">
+ <h1>EcoTrail — MVP</h1><p class="sub">Кліковий прототип мобільного застосунку. Натискайте кроки зліва або кнопки в телефоні.</p>
+ <div id="nav"></div>
+ <p class="note">Дані (маршрути, ціни, власники) умовні й потрібні лише для демонстрації сценарію. Бекенду немає: розрахунок суми працює в самому прототипі.</p>
+</aside>
+<div id="phone"><div class="status"><span>9:41</span><span>EcoTrail</span><span>LTE ▮▮▮</span></div>
+
+<!-- 1 -->
+<section class="screen active" id="s1">
+ <div class="top"><div class="logo" style="font-size:22px;flex:1">Eco<i>Trail</i></div><span style="font-size:13px">Яремче</span></div>
+ <div class="body">
+  <div class="lbl">Куди йдемо?</div>
+  <div id="routes"></div>
+  <div class="lbl">Скільки днів</div>
+  <div class="card row"><span>Тривалість походу</span><div class="step"><button onclick="chg('days',-1)">−</button><b id="vdays">3</b><button onclick="chg('days',1)">+</button></div></div>
+  <div class="card row"><span>Людей у групі</span><div class="step"><button onclick="chg('ppl',-1)">−</button><b id="vppl">2</b><button onclick="chg('ppl',1)">+</button></div></div>
+  <div class="card" id="wx"></div>
+  <button class="btn" onclick="go(2)">Підібрати смарт-пакет</button>
+ </div>
+ <div class="tab"><div class="on"><b>⌕</b>Пошук</div><div onclick="go(6)"><b>▣</b>Мої речі</div><div><b>★</b>Тури</div><div><b>☺</b>Профіль</div></div>
+</section>
+
+<!-- 2 -->
+<section class="screen" id="s2">
+ <div class="top"><span class="back" onclick="go(1)">‹</span><h2>Ваш смарт-пакет</h2></div>
+ <div class="body">
+  <div class="card" id="packhead"></div>
+  <div id="items"></div>
+  <div class="card row"><div><b>Набір розхідників</b><small style="display:block;color:#6B6B6B;font-size:12px">газ, їжа-сублімат, батарейки</small></div><div class="row" style="gap:8px"><span class="price">350 грн</span><div class="sw" id="swCons" onclick="tog('cons')"></div></div></div>
+  <div class="tot"><div class="row"><span>Оренда за <span id="d2">3</span> дн.</span><span id="rent">0 грн</span></div><div class="row big"><span>Разом</span><span id="sum2">0 грн</span></div></div>
+  <button class="btn" onclick="go(3)">Далі: бронювання</button>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="screen" id="s3">
+ <div class="top"><span class="back" onclick="go(2)">‹</span><h2>Деталі речі</h2></div>
+ <div class="body">
+  <div class="card item"><div class="ph" style="width:70px;height:70px;font-size:18px">НМТ</div><div><b>Намет 2-місний, Terra Incognita</b><small style="display:block;color:#6B6B6B;font-size:12px">Власник: Андрій · ★ 4,9 · 31 оренда</small><span class="chip g">Верифіковано</span><span class="chip">Стан: 9/10</span></div></div>
+  <div class="lbl">Фото стану (до видачі)</div>
+  <div class="row" style="gap:8px"><div class="ph" style="flex:1;height:70px">Загальний вигляд</div><div class="ph" style="flex:1;height:70px">Дуги, шви</div><div class="ph" style="flex:1;height:70px">Тент</div></div>
+  <div class="lbl">Що входить</div>
+  <div class="card" style="font-size:14px">Внутрішній намет, тент, дуги, кілки, чохол. Вага 2,3 кг. QR-інструкція зі збирання на самій речі.</div>
+  <div class="lbl">Відгуки</div>
+  <div class="card" style="font-size:14px">«Намет сухий навіть під дощем, повернули без проблем» — Марія, 3 дні</div>
+  <div class="card" style="font-size:14px">«Все чисто, комплект повний» — Олег, 2 дні</div>
+  <button class="btn" onclick="go(2)">Назад до пакета</button>
+ </div>
+</section>
+
+<!-- 4 -->
+<section class="screen" id="s4">
+ <div class="top"><span class="back" onclick="go(2)">‹</span><h2>Бронювання</h2></div>
+ <div class="body">
+  <div class="card"><b id="b-route"></b><small style="display:block;color:#6B6B6B;font-size:12px" id="b-sub"></small></div>
+  <div class="lbl">Де забрати</div>
+  <div class="card"><b>Поштомат «Нової пошти» · Ворохта, вокзал</b><small style="display:block;color:#6B6B6B;font-size:12px">Видача й повернення через поштомат або партнерський пункт біля маршруту. Комірка резервується на ваші дати.</small></div>
+  <div class="card row"><div><b>Мікрострахування</b><small style="display:block;color:#6B6B6B;font-size:12px">пошкодження й втрата речей, 3 % від оренди</small></div><div class="sw on" id="swIns" onclick="tog('ins')"></div></div>
+  <div class="card" style="font-size:13px;background:var(--sand)">Застава <b>3 000 грн</b> тільки блокується на картці й знімається після повернення без пошкоджень.</div>
+  <div class="tot"><div class="row"><span>Оренда</span><span id="t-rent"></span></div><div class="row"><span>Розхідники</span><span id="t-cons"></span></div><div class="row"><span>Страхування</span><span id="t-ins"></span></div><div class="row big"><span>До сплати</span><span id="t-sum"></span></div></div>
+  <button class="btn" onclick="go(5)">Сплатити</button>
+ </div>
+</section>
+
+<!-- 5 -->
+<section class="screen" id="s5">
+ <div class="top"><h2>Бронювання підтверджено</h2></div>
+ <div class="body">
+  <div class="card" style="text-align:center"><div class="lbl" style="margin-top:0">Код комірки поштомата</div><div class="code">4 7 2 9</div><div class="qr"></div><small style="color:#6B6B6B">Покажіть QR на екрані поштомата</small></div>
+  <div class="lbl">Що далі</div>
+  <div class="tl"><div><b>Сьогодні</b><small>Нагадування про погоду за добу до виходу</small></div><div><b>День виходу</b><small>Забираєте пакет у комірці, фото стану вже в застосунку</small></div><div><b>Після походу</b><small>Повернення в ту саму комірку, відгук, зняття застави</small></div></div>
+  <div class="card row" style="background:var(--mint)"><div><b>Додати тур з гідом?</b><small style="display:block;color:#6B6B6B;font-size:12px">Карпати, 1 день · 1 500 грн</small></div><span class="chip o">+ тур</span></div>
+  <button class="btn sec" onclick="go(1)">На головну</button>
+ </div>
+</section>
+
+<!-- 6 -->
+<section class="screen" id="s6">
+ <div class="top"><h2>Кабінет власника</h2></div>
+ <div class="body">
+  <div class="kpi"><div class="card"><b>3 400 грн</b><span>заробіток за місяць</span></div><div class="card"><b>4</b><span>оренди</span></div><div class="card"><b>18 %</b><span>комісія EcoTrail</span></div></div>
+  <div class="lbl">Новий запит</div>
+  <div class="card"><b>Намет 2-місний, Terra Incognita</b><small style="display:block;color:#6B6B6B;font-size:12px">Марія · 3 дні · ★ 4,8 · застрахована оренда</small><div class="row" style="margin-top:8px"><button class="btn" style="margin:0;padding:9px" onclick="this.textContent='Прийнято ✓';this.style.background='#3E8E5F'">Прийняти</button><button class="btn sec" style="margin:0;padding:9px">Відхилити</button></div></div>
+  <div class="lbl">Мої речі</div>
+  <div class="card row"><div class="item"><div class="ph">НМТ</div><div><b>Намет 2-місний</b><small style="display:block;color:#6B6B6B;font-size:12px">250 грн / день</small></div></div><span class="chip">Здано</span></div>
+  <div class="card row"><div class="item"><div class="ph">СП</div><div><b>Спальник −5 °C</b><small style="display:block;color:#6B6B6B;font-size:12px">150 грн / день</small></div></div><span class="chip g">Вільно</span></div>
+  <div class="card row"><div class="item"><div class="ph">КУР</div><div><b>Куртка від дощу</b><small style="display:block;color:#6B6B6B;font-size:12px">100 грн / день</small></div></div><span class="chip g">Вільно</span></div>
+  <button class="btn sec">+ Додати річ (фото, стан, ціна)</button>
+ </div>
+ <div class="tab"><div onclick="go(1)"><b>⌕</b>Пошук</div><div class="on"><b>▣</b>Мої речі</div><div><b>★</b>Тури</div><div><b>☺</b>Профіль</div></div>
+</section>
+</div></div>
+<script>
+const ROUTES=[
+ {id:'probiy',name:'Водоспад Пробій',sub:'Яремче · 7 км · легкий',wx:'Дощ, +14 °C',rain:true,night:false},
+ {id:'hoverla',name:'Говерла з Заросляка',sub:'Чорногора · 14 км · середній · з ночівлею',wx:'Хмарно, +9 °C',rain:false,night:true},
+ {id:'pip',name:'Піп Іван: з Ворохти',sub:'Ворохта · 12 км · середній',wx:'Сонячно, +17 °C',rain:false,night:false}];
+const PRICE={tent:250,bag:150,mat:100,pack:200,jacket:100,poles:60,stove:80};
+const NAMES={tent:['НМТ','Намет 2-місний'],bag:['СП','Спальник'],mat:['КР','Каремат'],pack:['РЮК','Рюкзак 50 л'],jacket:['КУР','Куртка від дощу'],poles:['ПЛ','Трекінгові палиці'],stove:['ПАЛ','Пальник']};
+const S={route:1,days:3,ppl:2,cons:false,ins:true};
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+' грн';
+function pack(){const r=ROUTES[S.route];let k=['pack'];
+ if(r.night)k=k.concat(['tent','bag','mat','stove']);else k=k.concat(['poles']);
+ if(r.rain)k.push('jacket');return k;}
+function chg(k,d){S[k]=Math.max(1,Math.min(k==='days'?10:8,S[k]+d));render()}
+function tog(k){S[k]=!S[k];render()}
+function pick(i){S.route=i;render()}
+function render(){
+ document.getElementById('routes').innerHTML=ROUTES.map((r,i)=>`<div class="card route ${i===S.route?'sel':''}" onclick="pick(${i})"><div><b>${r.name}</b><small>${r.sub}</small></div><span class="chip ${r.rain?'o':'g'}">${r.wx.split(',')[0]}</span></div>`).join('');
+ const r=ROUTES[S.route];
+ document.getElementById('vdays').textContent=S.days;document.getElementById('vppl').textContent=S.ppl;
+ document.getElementById('wx').innerHTML=`<div class="row"><span>Прогноз на маршруті</span><b>${r.wx}</b></div><small style="color:#6B6B6B;font-size:12px">Склад пакета підбирається з урахуванням погоди${r.rain?' — додано куртку від дощу':''}</small>`;
+ const ks=pack();const per=ks.reduce((s,k)=>s+PRICE[k],0);const rt=per*S.days;const cons=S.cons?350:0;const ins=S.ins?Math.max(30,rt*0.03):0;
+ document.getElementById('packhead').innerHTML=`<b>${r.name}</b><small style="display:block;color:#6B6B6B;font-size:12px">${S.days} дн. · ${S.ppl} осіб · ${r.wx}</small><span class="chip g">Сумісність перевірено</span><span class="chip">${ks.length} речей</span>`;
+ document.getElementById('items').innerHTML=ks.map(k=>`<div class="card row" onclick="go(3)" style="cursor:pointer"><div class="item"><div class="ph">${NAMES[k][0]}</div><div><b>${NAMES[k][1]}</b><small style="display:block;color:#6B6B6B;font-size:12px">${PRICE[k]} грн / день · ★ 4,${7+(k.length%3)}</small></div></div><span class="price">${fmt(PRICE[k]*S.days)}</span></div>`).join('');
+ document.getElementById('d2').textContent=S.days;document.getElementById('rent').textContent=fmt(rt);
+ document.getElementById('sum2').textContent=fmt(rt+cons);
+ document.getElementById('swCons').className='sw'+(S.cons?' on':'');document.getElementById('swIns').className='sw'+(S.ins?' on':'');
+ document.getElementById('b-route').textContent=r.name;document.getElementById('b-sub').textContent=`${S.days} дн. · ${S.ppl} осіб · ${ks.length} речей`;
+ document.getElementById('t-rent').textContent=fmt(rt);document.getElementById('t-cons').textContent=fmt(cons);document.getElementById('t-ins').textContent=fmt(ins);document.getElementById('t-sum').textContent=fmt(rt+cons+ins);
+}
+const STEPS=[['1. Пошук маршруту','Маршрут, дати, погода'],['2. Смарт-пакет','Комплект під маршрут і погоду'],['3. Деталі речі','Власник, фото стану, відгуки'],['4. Бронювання','Пункт видачі, страхування, застава'],['5. Підтвердження','Код комірки, QR, крос-сел туру'],['6. Кабінет власника','Речі, запити, заробіток']];
+document.getElementById('nav').innerHTML=STEPS.map((s,i)=>`<button id="n${i+1}" onclick="go(${i+1})"><b>${s[0]}</b><span>${s[1]}</span></button>`).join('');
+function go(n){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'));document.getElementById('s'+n).classList.add('active');document.querySelectorAll('.side button').forEach(b=>b.classList.remove('on'));document.getElementById('n'+n).classList.add('on');render()}
+go(1);
+</script></body></html>
